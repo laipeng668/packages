@@ -8,12 +8,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=nginx
-PKG_VERSION:=1.30.7
-PKG_RELEASE:=3
+PKG_VERSION:=1.31.9
+PKG_RELEASE:=1
 
 PKG_SOURCE:=nginx-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://nginx.org/download/
-PKG_HASH:=2565b5c837050e958f70fb0f73c48e2bca4542ad349fd356f46fb0c72610bc6e
+PKG_HASH:=a11c5eeee2e257f4478f0e649f84b0040787d277d2d3e5233952aa6b6dcb80ad
 
 PKG_MAINTAINER:=Thomas Heil <heil@terminal-consulting.de> \
 				Christian Marangi <ansuelsmth@gmail.com>
@@ -429,6 +429,12 @@ define BuildModule
 endef
 
 TARGET_CFLAGS += -DNGX_LUA_NO_BY_LUA_BLOCK
+
+# The pinned njs snapshot predates the upstream GCC 15 fix for
+# -Wunterminated-string-initialization (njs commit e3cfb4f, 2025-05-01), and
+# njs builds with -Werror.  GCC silently ignores -Wno- options it does not
+# know, so this is safe on older toolchains too.
+TARGET_CFLAGS += -Wno-unterminated-string-initialization
 
 ifneq ($(CONFIG_PACKAGE_nginx-mod-lua),)
   CONFIGURE_VARS += LUAJIT_INC=$(STAGING_DIR)/usr/include/luajit-* \
